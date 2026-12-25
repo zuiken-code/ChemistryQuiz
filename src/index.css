@@ -1,0 +1,112 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: Inter, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+  color: #f3f7ff;
+  background: #080e1d;
+  font-synthesis: none;
+  color-scheme: dark;
+  --aqua: #54eed7;
+  --dim: #9baac4;
+  --line: #293750;
+  --board: #101c31;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  min-width: 320px;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse at 60% 4%, #10203c65, transparent 70%);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: none;
+  cursor: pointer;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 650;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.18s,
+    transform 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #67cfff;
+  outline-offset: 3px;
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+button svg {
+  flex-shrink: 0;
+}
+p {
+  line-height: 1.75;
+  color: var(--dim);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: 0.015em;
+  line-height: 1.45;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 18px;
+}
+i,
+em {
+  font-style: normal;
+}
+.primary {
+  background: var(--aqua);
+  color: #06222a;
+  min-height: 50px;
+  padding: 0 24px;
+  font-weight: 800;
+  box-shadow:
+    0 4px 22px #26ecc316,
+    inset 0 1px 0 #ffffff52;
+}
+.primary:hover:not(:disabled) {
+  background: #86ffea;
+}
+.app {
+  min-height: 100dvh;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .burst {
+    display: none;
+  }
+}
