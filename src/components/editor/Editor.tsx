@@ -6,7 +6,7 @@ import { DrawingHelp } from './DrawingHelp'
 import { Diagram } from './Diagram'
 import { EditorTools } from './EditorTools'
 import { distance, aromaticRings, withinRing } from './rings'
-import { changed, fitView, hit, keepInView, near, type View } from './drawing'
+import { changed, fitView, hit, keepInView, visibleAtomAt, type View } from './drawing'
 
 const blankView: View = { x: 0, y: 0, z: 1 }
 type Drag = { p: Point; i: number; j: number; v: View }
@@ -99,7 +99,7 @@ export function Editor({ onSend, busy }: Props) {
       return
     }
     const p = point(e),
-      i = near(g, p, 24)
+      i = visibleAtomAt(g, p, 24)
     drag.current = { p, i, j: i < 0 ? hit(g, p) : -1, v: view }
   }
 

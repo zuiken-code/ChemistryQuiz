@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { aromaticRings, addBenzene, center } from './src/components/editor/rings.ts'
-import { area, changed, keepInView } from './src/components/editor/drawing.ts'
+import { carboxylDisplay } from './src/components/editor/carboxyl.ts'
+import { area, changed, hit, keepInView, visibleAtomAt } from './src/components/editor/drawing.ts'
 import { bank, unique, empty } from './src/bank.ts'
 import { grade, score, daily, day } from './src/grade.ts'
 const val = {
@@ -105,6 +106,10 @@ for (let i = 0; i < 6; i++) {
 }
 const origin = { x: 0, y: 0 }
 const carboxyl = changed(empty(), { p: origin, i: -1, j: -1 }, origin, 'carboxyl', 'CH3', 1)
+const carboxylGroup = carboxylDisplay(carboxyl)
+assert.deepEqual(carboxylGroup.groups.get(0), [1, 2])
+assert.equal(visibleAtomAt(carboxyl, carboxyl.atoms[1], 24), -1)
+assert.equal(hit(carboxyl, center(carboxyl, [0, 1])), -1)
 const aceticAcid = changed(carboxyl, { p: origin, i: 0, j: -1 }, { x: -78, y: 0 }, 'pen', 'CH3', 1)
 assert(
   grade(
@@ -112,6 +117,18 @@ assert(
     aceticAcid,
   ),
 )
+const removed = changed(aceticAcid, { p: origin, i: 0, j: -1 }, origin, 'erase', 'CH3', 1)
+assert.deepEqual(removed, { atoms: [aceticAcid.atoms[3]], edges: [] })
+
+for (const [name, count] of [
+  ['ギ酸', 1],
+  ['テレフタル酸', 2],
+  ['安息香酸エチル', 0],
+  ['安息香酸カリウム', 0],
+]) {
+  const question = unique.find((q) => q.name === name)
+  assert.equal(carboxylDisplay(question).groups.size, count, name)
+}
 
 const azoPhenol = unique.find((q) => q.alias === 'p-フェニルアゾフェノール')
 const firstRing = empty()
