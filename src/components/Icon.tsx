@@ -17,6 +17,7 @@ const paths: Record<string, string> = {
   trash: 'M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17',
   move: 'M12 2V22M2 12H22M8 6L12 2L16 6M8 18L12 22L16 18M6 8L2 12L6 16M18 8L22 12L18 16',
   erase: 'M8 20L3 15Q2 14 3 13L13 3Q14 2 15 3L21 9Q22 10 21 11L12 20ZM7 9L15 17M8 20H22',
+  benzene: 'M12 2L21 7V17L12 22L3 17V7Z M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12Z',
   hex: 'M12 2L21 7V17L12 22L3 17V7Z',
   fit: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
   timer: 'M9 2H15M12 5A8 8 0 1 0 12.01 5M12 9V14L15 15M18 7L20 5',
@@ -36,7 +37,7 @@ export function I({ n, size = 20 }: { n: string; size?: number }) {
       viewBox="0 0 24 24"
       fill={n === 'play' || n === 'bolt' ? 'currentColor' : 'none'}
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="2.4"
       strokeLinecap="round"
       strokeLinejoin="round"
     >

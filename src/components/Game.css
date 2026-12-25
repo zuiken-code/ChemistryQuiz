@@ -1,0 +1,304 @@
+.game {
+  width: min(820px, 94%);
+  padding: 17px 0;
+  margin: auto;
+}
+.gameTop,
+.meters,
+.meters > *,
+.boardTop,
+.atoms,
+.opts {
+  display: flex;
+  align-items: center;
+}
+.gameTop,
+.meters {
+  justify-content: space-between;
+}
+.game .track {
+  height: 12px;
+  border-width: 2px;
+}
+.gameTop {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.meters {
+  margin: 14px 0;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.meters > * {
+  gap: 5px;
+}
+.meters b {
+  color: var(--aqua);
+}
+.meters strong {
+  color: #b04923;
+}
+.game h1 {
+  font-size: clamp(22px, 3vw, 32px);
+  text-align: center;
+  margin: 14px 0 18px;
+}
+.board {
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(#ebd8c8 1px, transparent 1.3px) center/22px 22px,
+    var(--board);
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px #ab7150;
+}
+.draw {
+  display: block;
+  width: 100%;
+  height: clamp(240px, calc(100dvh - 455px), 510px);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.draw * {
+  pointer-events: none;
+}
+.boardTop {
+  gap: 5px;
+  padding: 7px;
+}
+.boardTop button {
+  height: 36px;
+  width: 36px;
+  background: #faefd9;
+  color: var(--ink);
+  border-radius: 9px;
+}
+.board small,
+.prompt {
+  pointer-events: none;
+  color: var(--dim);
+  user-select: none;
+}
+.board small {
+  position: absolute;
+  bottom: 9px;
+  text-align: center;
+  left: 0;
+  right: 0;
+  font-size: 12px;
+}
+.prompt {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  left: 0;
+  text-align: center;
+  font-size: 14px;
+}
+.tools {
+  margin: 16px 0;
+  position: relative;
+  user-select: none;
+}
+.atoms,
+.opts,
+.extra {
+  gap: 8px;
+}
+.tools button {
+  height: 45px;
+  background: #fffdf3;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  flex: 1;
+  min-width: 0;
+  border-radius: 10px;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+}
+.extra {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  z-index: 1;
+  position: absolute;
+  bottom: 105%;
+  background: var(--paper);
+  padding: 12px;
+  border: 2px solid var(--ink);
+  width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 0 40px #030917ab;
+}
+.opts {
+  margin-top: 11px;
+}
+.opts i {
+  width: 1px;
+  height: 26px;
+  background: var(--dim);
+}
+.opts button {
+  height: 42px;
+  font-size: 23px;
+}
+.opts .group-tool {
+  flex: 1.4;
+  font-size: clamp(10px, 2vw, 15px);
+}
+.tools button.sel {
+  background: #ffdb69;
+  border-color: var(--ink);
+}
+
+.feedback {
+  text-align: center;
+  position: relative;
+  padding: 20px;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+.feedback h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+.feedback h2 strong {
+  margin-left: 8px;
+  font-size: 21px;
+}
+.ok h2 {
+  color: var(--aqua);
+}
+.wrong h2 {
+  color: #cf3a4b;
+}
+.answer {
+  display: block;
+  width: 100%;
+  height: clamp(145px, 26vh, 245px);
+  background: var(--board);
+  border-radius: 14px;
+  margin: 10px 0;
+}
+.wrong .answer {
+  height: clamp(135px, 22vh, 200px);
+}
+.burst {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.burst b {
+  position: absolute;
+  width: 6px;
+  height: 12px;
+  top: -15px;
+  animation: fall 1.55s ease-out both;
+}
+@keyframes fall {
+  to {
+    top: 105%;
+    transform: rotate(560deg);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+}
+.ok h2 {
+  animation: pop 0.4s ease-out;
+}
+.still * {
+  animation: none !important;
+}
+
+@media (max-width: 720px) {
+  .game {
+    width: 94%;
+    padding: 9px 0 calc(9px + env(safe-area-inset-bottom));
+  }
+  .gameTop {
+    margin-bottom: 7px;
+    font-size: 13px;
+  }
+  .meters {
+    margin: 10px 2px;
+    font-size: 13px;
+  }
+  .game h1 {
+    margin: 12px 0;
+  }
+  .boardTop {
+    gap: 4px;
+  }
+  .boardTop button {
+    width: 34px;
+    height: 34px;
+  }
+  .draw {
+    height: clamp(205px, calc(100dvh - 400px - env(safe-area-inset-bottom)), 520px);
+  }
+  .board small {
+    font-size: 10px;
+  }
+  .atoms,
+  .opts {
+    gap: 4px;
+  }
+  .tools button {
+    font-size: 16px;
+    height: 44px;
+  }
+  .opts button {
+    font-size: 20px;
+  }
+  .tools {
+    margin: 14px 0;
+  }
+  .actions {
+    margin-top: 13px;
+  }
+
+  .feedback {
+    padding: 12px;
+  }
+  .feedback h2 {
+    font-size: 22px;
+  }
+  .game h1 {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+  .boardTop {
+    padding: 5px;
+  }
+  .game .actions button {
+    min-height: 44px;
+  }
+  .opts button svg {
+    width: 19px;
+  }
+  .tools button {
+    border-width: 1.6px;
+  }
+}
+@media (max-width: 390px) {
+  .tools button {
+    font-size: 14px;
+  }
+  .boardTop button {
+    width: 32px;
+  }
+  .extra button {
+    font-size: 15px;
+  }
+}

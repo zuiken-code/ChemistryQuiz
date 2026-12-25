@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { bank, unique } from './src/bank.ts'
+import { aromaticRings, addBenzene, center } from './src/components/editor/rings.ts'
+import { area, changed, keepInView } from './src/components/editor/drawing.ts'
+import { bank, unique, empty } from './src/bank.ts'
 import { grade, score, daily, day } from './src/grade.ts'
 const val = {
   C: 4,
@@ -28,6 +30,7 @@ assert.deepEqual(
 )
 assert.equal(unique.length, 105)
 for (const q of bank) {
+  assert.deepEqual(new Set(aromaticRings(q).flat()), new Set(q.aromatic), q.name)
   for (const [i, a] of q.atoms.entries()) {
     assert.equal(
       q.edges.reduce((s, [u, v, n]) => s + ([u, v].includes(i) ? n : 0), 0),
@@ -57,6 +60,79 @@ assert(
     edges: [1, 2, 3, 4].map((i) => [0, i, 1]),
   }),
 )
+// 頂点の作成順が逆になる辺でも、置換基と縮合環を正しく扱えること。
+for (let i = 0; i < 6; i++) {
+  const graph = empty()
+  addBenzene(graph, { x: 0, y: 0 }, [])
+  assert(grade(benz, graph))
+  const p = graph.atoms[i]
+  const phenol = changed(graph, { p, i, j: -1 }, { x: p.x * 2, y: p.y * 2 }, 'pen', 'OH', 1)
+  assert(
+    grade(
+      unique.find((q) => q.name === 'フェノール'),
+      phenol,
+    ),
+  )
+  const benzoicAcid = changed(
+    graph,
+    { p, i, j: -1 },
+    { x: p.x * 2, y: p.y * 2 },
+    'carboxyl',
+    'CH3',
+    1,
+  )
+  assert(
+    grade(
+      unique.find((q) => q.name === '安息香酸'),
+      benzoicAcid,
+    ),
+  )
+  const edge = center(graph, [i, (i + 1) % 6])
+  addBenzene(graph, edge, aromaticRings(graph))
+  assert(
+    grade(
+      unique.find((q) => q.name === 'ナフタレン'),
+      graph,
+    ),
+  )
+  addBenzene(graph, { x: edge.x * 4, y: edge.y * 4 }, aromaticRings(graph))
+  assert(
+    grade(
+      unique.find((q) => q.name === 'アントラセン'),
+      graph,
+    ),
+  )
+}
+const origin = { x: 0, y: 0 }
+const carboxyl = changed(empty(), { p: origin, i: -1, j: -1 }, origin, 'carboxyl', 'CH3', 1)
+const aceticAcid = changed(carboxyl, { p: origin, i: 0, j: -1 }, { x: -78, y: 0 }, 'pen', 'CH3', 1)
+assert(
+  grade(
+    unique.find((q) => q.name === '酢酸'),
+    aceticAcid,
+  ),
+)
+
+const azoPhenol = unique.find((q) => q.alias === 'p-フェニルアゾフェノール')
+const firstRing = empty()
+addBenzene(firstRing, origin, [])
+function extendAzo(graph, i, tool, tile, order) {
+  const p = graph.atoms[i]
+  const target = { x: p.x + 67.55, y: p.y + 39 }
+  return changed(graph, { p, i, j: -1 }, target, tool, tile, order)
+}
+const firstNitrogen = extendAzo(firstRing, 0, 'pen', 'N', 1)
+const azoGroup = extendAzo(firstNitrogen, 6, 'pen', 'N', 2)
+const secondRing = extendAzo(azoGroup, 7, 'benzene', 'N', 2)
+const largeGraph = extendAzo(secondRing, 11, 'pen', 'OH', 1)
+assert(grade(azoPhenol, largeGraph))
+const narrowCanvas = { width: 290, height: 235 }
+const fitted = keepInView(largeGraph, narrowCanvas, { ...origin, z: 1 })
+const bounds = area(largeGraph, 1)
+assert(fitted.z < 1)
+assert(fitted.z * bounds.w <= narrowCanvas.width + 0.001)
+assert(fitted.z * bounds.h <= narrowCanvas.height + 0.001)
+assert.deepEqual({ x: fitted.x, y: fitted.y }, { x: bounds.x, y: bounds.y })
 assert.equal(score(true, 4, 10000, 30).points, 1733)
 assert.equal(score(false, 4, 100, 30).combo, 0)
 assert.equal(new Set(daily(day())).size, 10)

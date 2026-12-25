@@ -1,0 +1,414 @@
+.home {
+  min-height: 100dvh;
+  --wall: clamp(max(410px, 33vw), min(44.8vw, 63dvh), 760px);
+  background: linear-gradient(#ffe6a3, #ffe7b0);
+}
+.hero {
+  position: relative;
+  height: var(--wall);
+  background: #cff8e8;
+  isolation: isolate;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  /* 実験台の上端をモード選択欄に合わせる。 */
+  inset: 0 0 -10.7vw;
+  background: url('../assets/lab.webp') center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(black 91%, transparent);
+}
+.heroText {
+  position: absolute;
+  left: 46%;
+  top: 52%;
+  width: fit-content;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  white-space: nowrap;
+}
+.hero h1 {
+  overflow-wrap: normal;
+}
+.subject,
+.modes h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.subject {
+  font-size: clamp(17px, 1.65vw, 28px);
+  letter-spacing: 0.16em;
+  color: #137d73;
+  -webkit-text-stroke: 0.26em #fffef6;
+  paint-order: stroke fill;
+}
+.subject::before,
+.subject::after,
+.modes h2::before,
+.modes h2::after {
+  content: '';
+  width: 4px;
+  height: 1em;
+  border-radius: 5px;
+  background: currentColor;
+  transform: rotate(-31deg);
+}
+.subject::after,
+.modes h2::after {
+  transform: rotate(31deg);
+}
+.title {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 0.29em;
+  font-size: clamp(58px, min(6.85vw, 10.2dvh), 122px);
+  letter-spacing: -0.04em;
+  filter: drop-shadow(0 0.07em #a1613e) drop-shadow(0 0.09em 0.035em #9775583a);
+}
+.title span {
+  display: inline-block;
+  color: #623520;
+  -webkit-text-stroke: 0.21em #fffef6;
+  paint-order: stroke fill;
+  transform: rotate(-7deg) translateY(0.05em);
+}
+.title span:nth-child(2) {
+  transform: rotate(4deg) translateY(-0.03em);
+}
+.title span:nth-child(3) {
+  transform: rotate(-4deg) translateY(-0.065em);
+}
+.title .pink {
+  color: #f94d69;
+}
+.title span:nth-child(4) {
+  transform: rotate(-3deg) translateY(-0.06em);
+}
+.title span:nth-child(5) {
+  transform: rotate(5deg) translateY(0.02em);
+}
+.title span:nth-child(6) {
+  transform: rotate(9deg) translateY(0.06em);
+}
+.hero p {
+  color: var(--ink);
+  font-size: clamp(15px, 1.45vw, 22px);
+  letter-spacing: 0.04em;
+}
+.hero p span::before {
+  content: '・';
+  color: #cf6d4a;
+}
+.launch {
+  min-height: clamp(61px, 5.35vw, 82px);
+  gap: 12px;
+  width: clamp(267px, 25.5vw, 392px);
+  font: 400 clamp(20px, 1.8vw, 27px) var(--display);
+  margin: clamp(14px, 1.4vw, 26px) 0 0;
+  padding: 0 15px;
+  border-radius: 100px;
+  border: 3px solid #663724;
+  background: linear-gradient(#ff7383, #ff536b);
+  box-shadow:
+    inset 0 5px #ffa4a6,
+    0 5px #ce3e48,
+    0 8px #663724,
+    0 12px 0 #996e4033;
+}
+.launch::before {
+  content: '';
+  position: absolute;
+  width: 8%;
+  height: 4px;
+  left: 9%;
+  top: 11%;
+  background: #fff8;
+  border-radius: 10px;
+  transform: rotate(-9deg);
+}
+.launch:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 4px #ffa4a6,
+    0 3px var(--ink);
+}
+.best {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(13px, 1.15vw, 18px);
+  margin-top: clamp(21px, 2vw, 34px);
+  gap: 6px;
+}
+.best svg {
+  fill: #ffcf50;
+}
+.best strong {
+  font-size: 1.2em;
+}
+.modes {
+  position: relative;
+  text-align: center;
+  width: min(1140px, 93%);
+  margin: 0 auto;
+  padding: clamp(22px, 2.2vw, 46px) 0 20px;
+}
+.modes h2 {
+  font-size: clamp(18px, 1.55vw, 23px);
+  margin-bottom: clamp(14px, 1.35vw, 22px);
+}
+.modes h2::before,
+.modes h2::after {
+  height: 0.75em;
+  width: 3px;
+  background: #ba763c;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.2vw, 20px);
+}
+.card {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  column-gap: 10px;
+  row-gap: 3px;
+  text-align: left;
+  border-radius: 23px;
+  border: 2.5px solid var(--ink);
+  background: var(--fill);
+  box-shadow:
+    inset 0 4px #ffffff9c,
+    0 4px var(--edge),
+    0 6px var(--ink),
+    0 9px #aa69252e;
+  padding: clamp(12px, 1.25vw, 18px) 23px clamp(12px, 1.25vw, 18px) 12px;
+  position: relative;
+}
+.c0 {
+  --fill: #c0ebff;
+  --edge: #69b9e9;
+}
+.c1 {
+  --fill: #b9f5d8;
+  --edge: #5bc2a1;
+}
+.c2 {
+  --fill: #e3d6ff;
+  --edge: #ab8add;
+}
+.c3 {
+  --fill: #ffcfdd;
+  --edge: #ed8fa9;
+}
+.fieldLabel {
+  font-size: clamp(15px, 1.34vw, 19px);
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+.card .miniArt {
+  width: 100%;
+  grid-row: 1 / 4;
+  align-self: center;
+  filter: drop-shadow(0 3px 0 #794e3726);
+}
+.count {
+  font-size: 12px;
+  color: #725045;
+}
+.card > svg:last-child {
+  position: absolute;
+  right: 7px;
+  top: calc(50% - 8px);
+}
+.track {
+  height: 9px;
+  border-radius: 9px;
+  background: var(--board);
+  overflow: hidden;
+  border: 1.6px solid #754a36;
+}
+.track > * {
+  display: block;
+  height: 100%;
+  background: #29c9ad;
+  border-radius: inherit;
+}
+.card .track {
+  height: 7px;
+  margin-top: 3px;
+  width: 93%;
+}
+.card .track > span {
+  background: var(--edge);
+}
+.review {
+  background: #fff9e8;
+  border: 2px solid var(--ink);
+  border-radius: 50px;
+  box-shadow: 0 3px var(--ink);
+  min-height: 46px;
+  margin-top: 28px;
+  padding: 0 20px;
+  gap: 10px;
+}
+.review strong {
+  background: #ffdf84;
+  font-size: 13px;
+  border-radius: 50px;
+  padding: 2px 11px;
+}
+@media (min-width: 1600px) {
+  .heroText {
+    top: 54%;
+  }
+  .hero::before {
+    background-size: 100% 100%;
+    bottom: calc(var(--wall) * -0.25);
+  }
+}
+@media (max-width: 1040px) {
+  .card {
+    column-gap: 6px;
+    padding-left: 8px;
+    padding-right: 19px;
+    grid-template-columns: 26% 1fr;
+  }
+  .card > svg:last-child {
+    right: 3px;
+  }
+  .heroText {
+    left: 45%;
+  }
+  .count {
+    font-size: 11px;
+  }
+  .fieldLabel {
+    font-size: 14px;
+  }
+}
+@media (max-width: 920px) {
+  .home {
+    --wall: 390px;
+  }
+  .hero::before {
+    bottom: -96px;
+    background-size: 100% 100%;
+  }
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+  .modes {
+    max-width: 680px;
+  }
+  .card {
+    padding: 12px 26px 12px 12px;
+    grid-template-columns: 28% 1fr;
+    column-gap: 12px;
+  }
+  .fieldLabel {
+    font-size: 17px;
+  }
+  .card > svg:last-child {
+    right: 8px;
+  }
+  .heroText {
+    top: 53%;
+  }
+  .title {
+    font-size: 6.7vw;
+  }
+  .launch {
+    min-height: 54px;
+    font-size: 18px;
+    width: 235px;
+  }
+}
+@media (max-width: 740px) {
+  .home {
+    --wall: clamp(382px, min(max(102vw, 54dvh), 120vw), 568px);
+  }
+  .hero::before {
+    background-image: url('../assets/lab-mobile.webp');
+    bottom: calc(var(--wall) * -0.222);
+    background-size: 100% 100%;
+  }
+  .heroText {
+    top: calc(50% - var(--wall) * 0.069);
+    left: 50%;
+  }
+  .subject {
+    font-size: clamp(14px, 3.7vw, 21px);
+  }
+  .title {
+    font-size: clamp(39px, 11.8vw, 70px);
+    margin-bottom: 0.4em;
+  }
+  .hero p {
+    font-size: clamp(13px, 3.35vw, 17px);
+  }
+  .launch {
+    min-height: clamp(50px, 12.5vw, 60px);
+    width: clamp(220px, 57vw, 280px);
+    font-size: clamp(17px, 4.5vw, 22px);
+    margin-top: 12px;
+  }
+  .launch svg {
+    width: 18px;
+  }
+  .best {
+    margin-top: 18px;
+    font-size: 12px;
+  }
+  .modes {
+    padding: clamp(21px, 3.8dvh, 34px) 0 calc(26px + env(safe-area-inset-bottom));
+  }
+  .modes h2 {
+    font-size: 17px;
+    margin-bottom: 17px;
+  }
+  .fields {
+    gap: 18px 10px;
+  }
+  .card {
+    border-radius: 17px;
+    padding: 12px 14px 12px 6px;
+    grid-template-columns: 26% 1fr;
+    column-gap: 6px;
+    border-width: 2px;
+  }
+  .card > svg:last-child {
+    right: 1px;
+    width: 14px;
+  }
+  .fieldLabel {
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+  .count {
+    font-size: 11px;
+  }
+  .review {
+    font-size: 14px;
+    min-height: 45px;
+    margin-top: 28px;
+  }
+}
+@media (max-width: 370px) {
+  .card {
+    grid-template-columns: 23% 1fr;
+    padding-right: 8px;
+    column-gap: 3px;
+  }
+  .card > svg:last-child {
+    display: none;
+  }
+  .fieldLabel {
+    font-size: 12px;
+  }
+  .heroText {
+    top: 43%;
+  }
+}

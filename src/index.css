@@ -1,17 +1,26 @@
+@import '@fontsource/m-plus-rounded-1c/800.css';
+@import '@fontsource/mochiy-pop-one/400.css';
+
 * {
   box-sizing: border-box;
 }
 :root {
-  font-family: Inter, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
-  color: #f3f7ff;
-  background: #080e1d;
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', Meiryo, sans-serif;
+  font-weight: 800;
+  --display: 'Mochiy Pop One', 'M PLUS Rounded 1c', sans-serif;
+  --ink: #593829;
+  --dim: #775846;
+  --line: #e9cfb1;
+  --board: #fffefa;
+  --pink: #fa596c;
+  --aqua: #087e74;
+  --paper: #fffcf2;
+  color: var(--ink);
+  background: #c7f5e8;
+  color-scheme: light;
   font-synthesis: none;
-  color-scheme: dark;
-  --aqua: #54eed7;
-  --dim: #9baac4;
-  --line: #293750;
-  --board: #101c31;
 }
+
 body,
 h1,
 h2,
@@ -20,10 +29,8 @@ p {
   margin: 0;
 }
 body {
-  min-width: 320px;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
-  background: radial-gradient(ellipse at 60% 4%, #10203c65, transparent 70%);
 }
 button,
 input {
@@ -31,47 +38,51 @@ input {
   color: inherit;
 }
 button {
-  border: none;
   cursor: pointer;
   background: none;
+  border: 0;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 12px;
-  font-weight: 650;
-  padding: 0;
+  border-radius: 16px;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.18s,
-    transform 0.18s,
-    border-color 0.18s,
-    color 0.18s;
+    transform 140ms,
+    filter 140ms,
+    box-shadow 140ms;
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #67cfff;
-  outline-offset: 3px;
+  outline: 3px solid #006eb3;
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.035);
+  }
 }
 button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(2px) scale(0.98);
 }
 button:disabled {
-  opacity: 0.38;
+  opacity: 0.5;
   cursor: default;
 }
 button svg {
   flex-shrink: 0;
 }
 p {
-  line-height: 1.75;
   color: var(--dim);
+  line-height: 1.75;
 }
 h1,
 h2,
 h3 {
-  letter-spacing: 0.015em;
-  line-height: 1.45;
+  font: 400 26px/1.5 var(--display);
+  overflow-wrap: anywhere;
 }
 h2 {
   font-size: 21px;
@@ -84,20 +95,24 @@ em {
   font-style: normal;
 }
 .primary {
-  background: var(--aqua);
-  color: #06222a;
+  position: relative;
   min-height: 50px;
-  padding: 0 24px;
-  font-weight: 800;
+  padding: 0 20px;
+  font-size: 17px;
+  color: white;
+  border: 2.5px solid var(--ink);
+  background: var(--pink);
+  text-shadow: 0 2px #bc3c4e;
   box-shadow:
-    0 4px 22px #26ecc316,
-    inset 0 1px 0 #ffffff52;
-}
-.primary:hover:not(:disabled) {
-  background: #86ffea;
+    inset 0 3px #ffffff50,
+    0 4px #b43444,
+    0 6px var(--ink);
 }
 .app {
   min-height: 100dvh;
+  background:
+    radial-gradient(#fff8 2px, transparent 2.5px) center/24px 24px,
+    linear-gradient(160deg, #b9f2e2, #e7faf1);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
