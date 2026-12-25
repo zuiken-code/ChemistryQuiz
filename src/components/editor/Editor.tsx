@@ -4,9 +4,10 @@ import { I } from '../Icon'
 import { Dialog } from '../Dialogs'
 import { DrawingHelp } from './DrawingHelp'
 import { Diagram } from './Diagram'
-import { EditorTools } from './EditorTools'
+import { EditorTools, type Palette } from './EditorTools'
 import { distance, aromaticRings, withinRing } from './rings'
 import { changed, fitView, hit, keepInView, visibleAtomAt, type View } from './drawing'
+import { groupTools } from './groups'
 
 const blankView: View = { x: 0, y: 0, z: 1 }
 type Drag = { p: Point; i: number; j: number; v: View }
@@ -19,9 +20,10 @@ export function Editor({ onSend, busy }: Props) {
   const [tool, setTool] = useState('pen')
   const [bond, setBond] = useState(1)
   const [view, setView] = useState(blankView)
-  const [extra, more] = useState(false)
+  const [extra, more] = useState<Palette>(null)
   const [preview, setPreview] = useState<Graph | null>(null)
   const [sheet, setSheet] = useState('')
+  const group = Object.hasOwn(groupTools, tool) ? groupTools[tool] : undefined
   const svg = useRef<SVGSVGElement>(null)
   const drag = useRef<Drag | null>(null),
     touches = useRef(new Map<number, Point>()),
@@ -198,25 +200,24 @@ export function Editor({ onSend, busy }: Props) {
           <span className="prompt">
             {{
               benzene: 'タップでベンゼン環を置く',
-              carboxyl: 'タップでカルボキシ基を置く',
               hex: 'タップで六角形を配置',
               pen: 'タップして最初の原子を置く',
-            }[tool] ?? '下のパレットから原子を選択'}
+            }[tool] ?? (group ? 'タップで' + group.text + 'を置く' : '下のパレットから原子を選択')}
           </span>
         )}
         <small>
-          {
-            {
-              pen: aromaticRings(g).length
-                ? '環の頂点から外にドラッグして置換基を追加'
-                : '原子からドラッグで結合 ・ 線をタップで次数変更',
-              move: '原子や背景をドラッグして移動',
-              erase: '原子または結合をタップして消去',
-              benzene: 'タップで配置 ・ 原子からドラッグで接続 ・ 辺をタップで縮合',
-              carboxyl: '空白をタップで配置 ・ 原子や頂点からドラッグで接続',
-              hex: '選択中の原子で六角形を配置 ・ 全辺は単結合',
-            }[tool]
-          }
+          {{
+            pen: aromaticRings(g).length
+              ? '環の頂点から外にドラッグして置換基を追加'
+              : '原子からドラッグで結合 ・ 線をタップで次数変更',
+            move: '原子や背景をドラッグして移動',
+            erase: '原子または結合をタップして消去',
+            benzene: 'タップで配置 ・ 原子からドラッグで接続 ・ 辺をタップで縮合',
+            hex: '選択中の原子で六角形を配置 ・ 全辺は単結合',
+          }[tool] ??
+            (group?.closed
+              ? '空白をタップで配置'
+              : '空白をタップで配置 ・ 原子や頂点からドラッグで接続')}
         </small>
       </div>
       <EditorTools

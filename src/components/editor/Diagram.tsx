@@ -1,12 +1,12 @@
 import { label, type Graph, type Question } from '../../bank'
-import { carboxylDisplay, carboxylLabel, labelWidth } from './carboxyl'
+import { groupsForDisplay, labelWidth } from './groups'
 import { area } from './drawing'
 import { aromaticRings, benzeneRadius, center, distance, span } from './rings'
 
 export function Diagram({ g, step = 1 }: { g: Graph; step?: number }) {
   const rings = aromaticRings(g)
   const ringAtoms = new Set(rings.flat())
-  const { groups, hidden } = carboxylDisplay(g)
+  const { groups, anchors } = groupsForDisplay(g)
   return (
     <>
       {rings.map((ring) => {
@@ -25,10 +25,12 @@ export function Diagram({ g, step = 1 }: { g: Graph; step?: number }) {
         )
       })}
       {g.edges.map(([i, j, n], k) => {
-        if (hidden.has(i) || hidden.has(j)) return null
+        const start = anchors.get(i) ?? i
+        const end = anchors.get(j) ?? j
+        if (start === end) return null
         const order = rings.some((ring) => ring.includes(i) && ring.includes(j)) ? 1 : n
-        const a = g.atoms[i],
-          b = g.atoms[j],
+        const a = groups.get(start)?.point ?? g.atoms[start],
+          b = groups.get(end)?.point ?? g.atoms[end],
           angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
         const len = Math.hypot(b.y - a.y, b.x - a.x) * step
         return (
@@ -52,14 +54,16 @@ export function Diagram({ g, step = 1 }: { g: Graph; step?: number }) {
         )
       })}
       {g.atoms.map(({ t, x, y }, i) => {
-        if (ringAtoms.has(i) || hidden.has(i)) return null
-        const text = groups.has(i) ? carboxylLabel(t) : label(t)
+        if (ringAtoms.has(i) || anchors.has(i)) return null
+        const group = groups.get(i)
+        const point = group?.point ?? { x, y }
+        const text = group?.text ?? label(t)
         const w = labelWidth(text)
         const hue = (
           { O: '#df425a', N: '#2662b5', S: '#ad6700', B: '#b14b2d' } as Record<string, string>
         )[t[0]]
         return (
-          <g key={i} transform={'translate(' + x * step + ' ' + y * step + ')'}>
+          <g key={i} transform={'translate(' + point.x * step + ' ' + point.y * step + ')'}>
             <rect x={-w / 2} y="-15" width={w} height={30} rx="10" fill="var(--board)" />
             <text
               fill={t === 'Cl' || t === 'Cl-' ? '#00825c' : hue || 'currentColor'}

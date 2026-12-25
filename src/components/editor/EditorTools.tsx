@@ -1,18 +1,22 @@
 import { label, tiles } from '../../bank'
 import { I } from '../Icon'
+import { groupTools } from './groups'
+
+export type Palette = 'atoms' | 'groups' | null
 
 type Props = {
   tile: string
   tool: string
   bond: number
-  extra: boolean
+  extra: Palette
   setTile: (tile: string) => void
   setTool: (tool: string) => void
   setBond: (order: number) => void
-  more: (open: boolean) => void
+  more: (open: Palette) => void
 }
 
 const common = ['C', 'CH', 'CH2', 'CH3', 'O', 'OH']
+const quickGroups = ['carboxyl', 'nitro', 'sulfo']
 
 export function EditorTools({ tile, tool, bond, extra, setTile, setTool, setBond, more }: Props) {
   function atom(t: string) {
@@ -23,10 +27,29 @@ export function EditorTools({ tile, tool, bond, extra, setTile, setTool, setBond
         onClick={() => {
           setTile(t)
           setTool('pen')
-          more(false)
+          more(null)
         }}
       >
         {label(t)}
+      </button>
+    )
+  }
+
+  function groupButton(id: string) {
+    const group = groupTools[id]
+    return (
+      <button
+        key={id}
+        title={group.name}
+        aria-label={group.name + '（' + group.text + '）'}
+        aria-pressed={tool === id}
+        className={tool === id ? 'group-tool sel' : 'group-tool'}
+        onClick={() => {
+          setTool(tool === id ? 'pen' : id)
+          more(null)
+        }}
+      >
+        {group.text}
       </button>
     )
   }
@@ -36,11 +59,24 @@ export function EditorTools({ tile, tool, bond, extra, setTile, setTool, setBond
     <div className="tools">
       <div className="atoms">
         {visible.map(atom)}
-        <button aria-label="その他の原子" onClick={() => more(!extra)}>
+        <button
+          aria-label="その他の原子"
+          aria-expanded={extra === 'atoms'}
+          onClick={() => more(extra === 'atoms' ? null : 'atoms')}
+        >
           •••
         </button>
       </div>
-      {extra && <div className="extra">{tiles.filter((t) => !common.includes(t)).map(atom)}</div>}
+      {extra === 'atoms' && (
+        <div className="extra">{tiles.filter((t) => !common.includes(t)).map(atom)}</div>
+      )}
+      {extra === 'groups' && (
+        <div className="extra group-extra">
+          {Object.keys(groupTools)
+            .filter((id) => !quickGroups.includes(id))
+            .map(groupButton)}
+        </div>
+      )}
       <div className="opts">
         {['―', '＝', '≡'].map((s, k) => (
           <button
@@ -56,18 +92,6 @@ export function EditorTools({ tile, tool, bond, extra, setTile, setTool, setBond
           </button>
         ))}
         <i />
-        <button
-          title="カルボキシ基"
-          aria-label="カルボキシ基（COOH）"
-          aria-pressed={tool === 'carboxyl'}
-          className={tool === 'carboxyl' ? 'group-tool sel' : 'group-tool'}
-          onClick={() => {
-            setTool(tool === 'carboxyl' ? 'pen' : 'carboxyl')
-            more(false)
-          }}
-        >
-          COOH
-        </button>
         {[
           ['benzene', 'ベンゼン環'],
           ['hex', '六角形'],
@@ -82,12 +106,22 @@ export function EditorTools({ tile, tool, bond, extra, setTile, setTool, setBond
             className={tool === id ? 'sel' : ''}
             onClick={() => {
               setTool(tool === id ? 'pen' : id)
-              more(false)
+              more(null)
             }}
           >
             <I n={id} size={id === 'benzene' ? 25 : 21} />
           </button>
         ))}
+      </div>
+      <div className="groups">
+        {quickGroups.map(groupButton)}
+        <button
+          className="group-tool"
+          aria-expanded={extra === 'groups'}
+          onClick={() => more(extra === 'groups' ? null : 'groups')}
+        >
+          ほかの官能基
+        </button>
       </div>
     </div>
   )
