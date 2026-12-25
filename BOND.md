@@ -1,19 +1,17 @@
 # BOND 有機化学 構造式クイズ
 
-React + TypeScript + Vite。動作確認は Windows と Node.js 24。追加パッケージは不要です。
+React + TypeScript + Vite。公開環境は Cloudflare Workers と Durable Objects を使います。
 
 ## 開始
 
-ZIP を対象プロジェクトの外に展開し、INSTALL.cmd をダブルクリックしてください。指定の ChemistryQuiz の初期状態と照合し、差分があればコピー開始前に停止します。上書きの対象になる初期ファイルはプロジェクトの隣に保存します。こちらで生成したファイルと同じ内容なら再実行時にスキップします。node_modules と package.json は変更しません。
-
-反映後、指定フォルダで実行します。
+Node.js 24 で、リポジトリのルートから実行します。
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\kawa_\Documents\React\構造式クイズ\ChemistryQuiz'
+npm.cmd ci
 npm.cmd run dev
 ```
 
-表示されたローカル URL を開きます。別の環境で ZIP 内のコードをそのまま使う場合は展開先で npm ci を行ってから起動します。スマートフォンで同一のランキングを試すときは、信頼できる同一 LAN 内に限り npm run build と npm run preview -- --host を使います。開発・プレビューサーバーの一般公開は想定していません。
+表示されたローカル URL を開きます。スマートフォンで同一のランキングを試すときは、信頼できる同一 LAN 内で `npm run build` と `npm run preview -- --host` を使います。
 
 ## 遊び方
 
@@ -38,7 +36,7 @@ npm.cmd run dev
 
 - src/bank.ts に問題のグラフと正解の描画座標、src/grade.ts に採点とスコア、src/Editor.tsx にエディタ、src/App.tsx にモードと記録があります。
 - 本教材の範囲に合わせたグラフ同型判定です。水素数、電荷、結合次数、芳香環の等価な二重結合配置と4問の幾何異性を扱います。不斉中心、任意の互変異性やイオン表記の自動変換は対象外です。テストは内部整合性を検証するもので、全構造の第三者監修は未実施です。
-- ranking.ts は Vite の開発・プレビュー用 API です。ブラウザごとの匿名 Cookie を使い、全分野の完走結果を日付別に .quiz.local に保存します。ニックネームと得点は同一サーバー上で共有されます。学習記録はブラウザ内のみで、端末をまたぐ同期はありません。ランキングには通信時間が若干含まれます。正解データはフロントにもあるため、公開競技用の不正防止やアカウント管理は未対応です。
+- 本番は `worker.ts` が `/quiz-api/*` を処理し、全分野チャレンジの進行状況と完走結果を SQLite-backed Durable Object に保存します。ブラウザごとの匿名 Cookie で同じ日付の自己ベストを識別します。Vite の開発・プレビューでは `ranking.ts` が同じ API を提供し、完走結果は `.quiz.local` に保存します。学習記録はブラウザ内に保存されます。
 - 配布用の単体 HTML は直接ブラウザで開けます。ランキングは端末内だけです。ブラウザのファイル利用設定によって保存できない場合があります。
 
 ```sh
@@ -46,4 +44,12 @@ node check.mjs
 node check-ranking.mjs
 npm run lint
 npm run build
+```
+
+Cloudflare Workers Builds は `main` への push 後に `npm run build` と `npx wrangler deploy` を実行します。構成と Durable Object のマイグレーションは `wrangler.jsonc` にあります。
+
+Workers ランタイムをローカルで検証する場合は、ビルド後に空の検証用ディレクトリを指定して起動します。別のターミナルから `node check-ranking.mjs http://127.0.0.1:8793` を実行すると、重複送信を含む完走と共有ランキングを確認できます。
+
+```sh
+npx wrangler dev --ip 127.0.0.1 --port 8793 --persist-to .wrangler/ranking-check
 ```

@@ -1,16 +1,25 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdtempSync, unlinkSync, rmdirSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ranking } from './ranking.ts'
 import { daily } from './src/grade.ts'
+
+// A separate Wrangler dev instance exercises the same contract against SQLite.
+const worker = process.argv[2] ? new URL(process.argv[2]) : null
+if (worker && (worker.protocol !== 'http:' || worker.hostname !== '127.0.0.1')) {
+  throw Error('Use a local Wrangler endpoint on 127.0.0.1.')
+}
 const cwd = process.cwd()
-const dir = mkdtempSync(join(tmpdir(), 'bond-test-'))
-process.chdir(dir)
-const server = createServer((req, res) => ranking(req, res, () => res.end()))
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-const url = 'http://127.0.0.1:' + server.address().port + '/quiz-api/'
+const dir = worker ? null : mkdtempSync(join(tmpdir(), 'bond-test-'))
+const server = worker ? null : createServer((req, res) => ranking(req, res, () => res.end()))
+if (server) {
+  process.chdir(dir)
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+}
+const origin = worker ? worker.origin : 'http://127.0.0.1:' + server.address().port
+const url = origin + '/quiz-api/'
 let cookie = '',
   date = ''
 async function post(route, body = {}, status = 200) {
@@ -37,13 +46,18 @@ async function run(hits) {
       graph: index < hits ? { atoms: q.atoms, edges: q.edges } : { atoms: [], edges: [] },
       points: 999999,
     }
-    const a = await post('answer', body)
+    const [a, retry] = await Promise.all([post('answer', body), post('answer', body)])
     assert.equal(a.ok, index < hits)
     assert(a.points <= 2400)
-    assert.deepEqual(a, await post('answer', body))
+    assert.deepEqual(a, retry)
   }
 }
 try {
+  if (worker) {
+    const home = await fetch(origin)
+    assert.equal(home.status, 200)
+    assert.match(await home.text(), /BOND/)
+  }
   await run(10)
   await run(1)
   let rows = (await post('board', { date })).rows
@@ -59,15 +73,11 @@ try {
       [5, true],
     ],
   )
-  console.log('OK: duplicate submissions, two players, best score, server grading and ranking')
-  unlinkSync(join(dir, '.quiz.local', 'v1-' + date + '.json'))
-  rmdirSync(join(dir, '.quiz.local'))
-  rmdirSyncAfter()
+  console.log(`OK (${worker ? 'Worker' : 'Vite'}): concurrent retries, two players, best score, server grading and ranking`)
 } finally {
-  server.close()
-  process.chdir(cwd)
-}
-function rmdirSyncAfter() {
-  process.chdir(cwd)
-  rmdirSync(dir)
+  if (server) {
+    server.close()
+    process.chdir(cwd)
+    rmSync(dir, { recursive: true, force: true })
+  }
 }
